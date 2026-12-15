@@ -2,7 +2,7 @@
 # Notes:
 # - For real production use prefer a Kafka cluster (3 brokers) and a Zookeeper ensemble or use KRaft mode.
 # - Keep data on persistent volumes and back them up regularly.
-# - Set EXTERNAL_HOST_IP in `.env.prod` to your VM/public IP or load-balancer hostname.
+# - Nothing is published to the host (pq-016); there is no external listener and no EXTERNAL_HOST_IP.
 # - In Coolify, treat Kafka as a separate app and use the internal network address for services running in the same project.
 
 services:
@@ -29,17 +29,14 @@ services:
     image: confluentinc/cp-kafka:7.5.0
     depends_on:
       - zookeeper
-    ports:
-      - "${EXTERNAL_HOST_PORT:-9095}:9095"   # external/public port (configurable via EXTERNAL_HOST_PORT)
-      - "29092:29092" # internal container port for intra-network binding
+    # Nothing is published to the host (pq-016): containers on the shared Docker network reach Kafka as kafka:29092.
     environment:
       KAFKA_BROKER_ID: 1
       KAFKA_ZOOKEEPER_CONNECT: 'zookeeper:2181'
-      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT
       KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
-      # Use EXTERNAL_HOST_IP to advertise the external listener; set this in `.env.prod` or override via your environment provider
-      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://${EXTERNAL_HOST_IP:-127.0.0.1}:9095
-      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:29092,PLAINTEXT_HOST://0.0.0.0:9095
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:29092
       # In production, increase replication factors to >=2 (prefer 3 with multi-broker clusters)
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: ${KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR:-1}
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: ${KAFKA_TRANSACTION_STATE_LOG_MIN_ISR:-1}

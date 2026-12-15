@@ -7,14 +7,14 @@ This folder contains a Docker Compose setup for running Kafka, Zookeeper, and Ka
 1. Clone this repo: `git clone https://github.com/Quetzalcoutl/theragragh-kafka.git`
 2. Run `docker-compose up -d` to start all services.
 3. Kafka will be available on:
-   - Internal (for Rust app on same VM): `localhost:29092`
-   - External (for indexer on other VM): `168.228.7.38:9095`
+   - Only inside the Docker network (Rust app and anything else on the shared network): `kafka:29092`
+   - Nothing is published to the host. There is no external listener (pq-016).
 4. Kafka UI: http://localhost:8081 (on VM03) or http://168.228.7.38:8081 (from other VMs)
 
 ## Configuration
 
 - Replace `<VM03_IP>` in `docker-compose.yml` with VM03's IP for external access.
-- Open firewall on VM03 for ports 9095 (Kafka) and 8081 (UI) if needed.
+- Open no Kafka port on VM03's firewall.
 
 ## Usage
 
@@ -24,5 +24,5 @@ This folder contains a Docker Compose setup for running Kafka, Zookeeper, and Ka
 
 ## Environment Variables for Apps
 
-- Rust app (on VM03): `KAFKA_BROKERS=localhost:29092`
-- Indexer (on other VM): `KAFKA_BROKERS=<VM03_IP>:9095`
+- Rust app (on VM03, same Docker network): `KAFKA_BROKERS=kafka:29092`
+- Indexer: Kafka is off in prod (`KAFKA_ENABLED` unset). If it ever turns on from another VM, add a TLS + client-certificate listener on the tailnet first; never a plaintext public one.

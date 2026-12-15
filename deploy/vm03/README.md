@@ -38,5 +38,5 @@ Enable and start:
   - `sudo systemctl enable --now theragraph-stack.service`
 
 Security notes
-- Open TCP ports: 9095 (external kafka if needed), 8081 (engine and/or kafka-ui), and 2181 (ZK) only as required; prefer internal-only access.
+- Kafka, Zookeeper and the Kafka UI are not published to the host. Open no Kafka port. Containers on the shared Docker network reach Kafka as `kafka:29092`.
 - In production use TLS + SASL for Kafka or put Kafka in a private network with restricted ingress.
